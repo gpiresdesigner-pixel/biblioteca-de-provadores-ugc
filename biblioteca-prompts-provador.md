@@ -1082,20 +1082,7 @@ Output a vertical 9:16 image with exactly the same framing, composition and crop
 
 ---
 
-## 9. Anexo: custo estimado do Grok Imagine (API)
-
-Estimativa feita para 600 imagens + 600 vídeos de 10 s por mês, usando a API do Grok Imagine. Preços por segundo de vídeo: `grok-imagine-video` US$ 0,05 (480p) e US$ 0,07 (720p). Imagem: cerca de US$ 0,02.
-
-| Cenário | Custo mensal aproximado |
-|---|---|
-| 600 imagens + 600 vídeos de 10 s a 480p, sem refação | cerca de **US$ 312** (cerca de R$ 1.735 a R$ 5,56) |
-| Com refação de 1,5x a 2x | cerca de **US$ 468 a 624** (R$ 2.600 a 3.470) |
-
-Some o **IOF de cerca de 3,5%** sobre o valor. Os preços mudam: **confira a tabela atual do fornecedor** antes de decidir.
-
----
-
-## 10. Outros arquivos da pasta
+## 9. Outros arquivos da pasta
 
 - `prompts-lote-1.md`, `prompts-lote-1-10s.md`, `prompts-lote-1-coreografia.md`: prompts antigos dos 15 vídeos do Lote 1 (Kling 2.5, 10 s, com imagem inicial). São de uma fase anterior e podem ser apagados se a biblioteca atual os substituir.
 - `Lote 1\produto1.mp4` e `produto1*.webp`: vídeo e fotos do conjunto halter + short (fonte dos detalhes da peça).

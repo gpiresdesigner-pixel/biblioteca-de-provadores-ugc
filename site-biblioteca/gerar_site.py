@@ -233,7 +233,7 @@ def main():
                 "longo": len(blocos[0]["code"]) > 2000,
             })
 
-    # Guia: fluxo, lições, blocos, custo.
+    # Guia: fluxo, lições, blocos.
     lic_ab, lic = itens(sec[3]["linhas"])
     licoes = [{"t": re.sub(r"^\d+(\.\d+)*\.\s*", "", c), "html": render("\n".join(l).strip().strip("-"))}
               for c, l in lic]
@@ -253,15 +253,14 @@ def main():
 
     fluxo = render("\n".join(sec[1]["linhas"]).strip().strip("-"))
     diag = render("\n".join(sec[8]["linhas"]).strip().strip("-")).replace('<div class="scroll"><table>',
-                                                                       '<div class="scroll"><table class="stack">')
-    custo = render("\n".join(sec[9]["linhas"]).strip().strip("-"))
+                                                                       '<div class="scroll"><table class="stack">')
     ordem = ""
     m = re.search(r"\*\*Ordem de uso\*\*\n(.*?)\n\n", "\n".join(sec[5]["linhas"]), re.S)
     if m:
         ordem = render(m.group(1))
 
     pagina = (TEMPLATE.replace("%%DADOS%%", js).replace("%%FLUXO%%", fluxo).replace("%%DIAG%%", diag)
-              .replace("%%CUSTO%%", custo).replace("%%LICAB%%", render(lic_ab))
+              .replace("%%LICAB%%", render(lic_ab))
               .replace("%%BLOAB%%", render(blo_ab)).replace("%%ORDEM%%", ordem)
               .replace("%%TOTAL%%", str(len(prompts))))
     SAIDA.write_text(pagina, encoding="utf-8")
@@ -433,8 +432,7 @@ details>div{padding:0 0 12px 32px}
 <div class="head"><div><h1>Guia</h1><p class="sub">Como trabalhar, o que aprendemos nos testes e blocos prontos para montar prompts novos.</p></div></div>
 <div class="gsec"><h2>Fluxo de trabalho</h2>%%FLUXO%%<h3>Ordem de uso nos vídeos</h3>%%ORDEM%%</div>
 <div class="gsec"><h2>Lições aprendidas</h2>%%LICAB%%<div id="licoes"></div></div>
-<div class="gsec"><h2>Blocos reutilizáveis</h2>%%BLOAB%%<div class="blk" id="blocos"></div></div>
-<div class="gsec"><h2>Custo estimado do Grok Imagine</h2>%%CUSTO%%</div>
+<div class="gsec"><h2>Blocos reutilizáveis</h2>%%BLOAB%%<div class="blk" id="blocos"></div></div>
 </section>
 
 <section class="view" id="v-diagnostico">
