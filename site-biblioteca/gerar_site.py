@@ -32,6 +32,15 @@ PRODUTOS = {
     14: ("Saia envelope", "B7", "Fenda e transpasse, com a regata por cima."),
     15: ("Blusa de alcinha", "B2", "Alças finas, decote e barra, sem manga."),
 }
+# UGC de produto (mão segurando): videos/ugc-01..11. No site, o número é 100 + posição.
+FOCO_UGC = "Mão segurando o produto: gira, mostra de perto e volta ao rótulo."
+for i, nome in enumerate([
+    "Gel de limpeza Principia", "Creme hidratante Principia", "Protetor solar Principia",
+    "Sérum vitamina C Principia", "Creme Pele de Porcelana", "Bastão Adeus Olheiras",
+    "Creme gel Chuva de Ozônio", "Creme para olhos Olhos de Gueixa",
+    "Creme Pele de Porcelana (tampa)", "Sérum Pele de Porcelana", "Gelatina facial de colágeno"], 1):
+    PRODUTOS[100 + i] = (nome, "C1", FOCO_UGC)
+
 # Reserva curta de cada prompt longo, e de onde ela herda os exemplos.
 RESERVA = {"B1": "B12", "B2": "B11", "B3": "B10", "B4": "B10", "B5": "B10"}
 HERDA = {"B12": "B1", "B11": "B2"}
@@ -349,6 +358,7 @@ select{font:inherit;font-size:14px;padding:8px 12px;border-radius:10px;border:1p
 .ib{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;font-size:18px}
 .db{flex:1;overflow:auto;display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;padding:20px}
 .media{display:flex;flex-direction:column;gap:14px}
+.media.many{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:8px}.media.many .noex{grid-column:1/-1}.media.many figcaption{padding:6px 8px;font-size:12px}.media.many figcaption span{display:none}
 .vid{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .vid video{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;background:#000}
 .vid figcaption{padding:10px 12px;font-size:13px;line-height:1.4}
@@ -390,7 +400,7 @@ details>div{padding:0 0 12px 32px}
 .blk .code{margin:0}
 .blk p{margin:0;padding:8px 14px 0;font-size:13.5px;color:var(--mute)}
 .mtabs{display:none}
-@media(max-width:1000px){.db{grid-template-columns:minmax(0,1fr)}.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.db{grid-template-columns:minmax(0,1fr)}.media,.media.many{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.steps{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.shell{grid-template-columns:minmax(0,1fr)}aside.nav{position:sticky;top:0;z-index:10;height:auto;flex-direction:row;align-items:center;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}.brand{padding:0 8px 0 0}.brand span,.nav .foot,.nav a b{display:none}.nav a{padding:8px 12px}main{padding-top:20px}.sel{margin-left:0}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:700}.stack td:empty{display:none}.dh{padding:10px 12px}.db{padding:14px}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
@@ -459,8 +469,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const ST={ok:'Validado',mid:'Com ressalvas',new:'Sem teste'};
 const P=D.prompts,byId=Object.fromEntries(P.map(p=>[p.id,p]));
 const toolKey=t=>{t=t.toLowerCase();return ['grok','kling','veo','nano'].filter(k=>t.includes(k==='nano'?'nano':k))};
-const vurl=n=>'videos/produto-'+String(n).padStart(2,'0');
+const vurl=n=>n>100?'videos/ugc-'+String(n-100).padStart(2,'0'):'videos/produto-'+String(n).padStart(2,'0');
+const vnome=n=>n>100?'UGC '+(n-100):'Produto '+n;
 let cat='',view='prompts',cur=null;
+const vio=new IntersectionObserver(es=>es.forEach(e=>{e.isIntersecting?e.target.play().catch(()=>{}):e.target.pause()}),{threshold:.25});
 
 $('#cats').innerHTML=[{id:'',nome:'Todos'}].concat(D.cats).map(c=>`<button type="button" class="chip" data-c="${c.id}">${esc(c.nome)}<i>${c.id?P.filter(p=>p.cat===c.id).length:P.length}</i></button>`).join('');
 
@@ -485,14 +497,16 @@ function codeBox(label,code,big){
 function open(id,push=true){
   const p=byId[id];if(!p)return;cur=p;
   $('#did').textContent=p.id;$('#dt').textContent=p.nome;$('#dst').innerHTML=`<span class="st ${p.status}">${ST[p.status]}</span>`;
-  $('#dmedia').innerHTML=p.videos.length?p.videos.map(n=>{const x=D.produtos[n];return `<figure class="vid"><video src="${vurl(n)}.mp4" poster="${vurl(n)}.jpg" muted loop playsinline autoplay preload="metadata"></video><figcaption><b>Produto ${n} · ${esc(x.nome)}</b><span>${esc(x.foco)}</span></figcaption></figure>`}).join('')+(p.herda?`<p class="noex">Mesmos exemplos do ${esc(p.herda)}.</p>`:'')+'<p class="noex">O vídeo mostra a peça e o foco esperado. Ele pode não ter sido gerado com o texto exato deste prompt.</p>':'<div class="noex">Ainda não há vídeo de exemplo para este prompt.</div>';
+  $('#dmedia').innerHTML=p.videos.length?p.videos.map(n=>{const x=D.produtos[n];return `<figure class="vid"><video src="${vurl(n)}.mp4" poster="${vurl(n)}.jpg" muted loop playsinline preload="none"></video><figcaption><b>${vnome(n)} · ${esc(x.nome)}</b><span>${esc(x.foco)}</span></figcaption></figure>`}).join('')+(p.herda?`<p class="noex">Mesmos exemplos do ${esc(p.herda)}.</p>`:'')+'<p class="noex">O vídeo mostra a peça e o foco esperado. Ele pode não ter sido gerado com o texto exato deste prompt.</p>':'<div class="noex">Ainda não há vídeo de exemplo para este prompt.</div>';
   const res=p.reserva&&byId[p.reserva]?`<div class="alert"><span>Prompt longo: pode ser recusado. Gere de novo e, se recusar outra vez, use a reserva curta.</span><button type="button" data-go="${esc(p.reserva)}">Abrir ${esc(p.reserva)}</button></div>`:'';
   const multi=p.blocos.length>1;
   $('#dmain').innerHTML=`<div class="facts"><div class="fact"><small>Serve para</small><b>${esc(p.serve)}</b></div><div class="fact"><small>Ferramenta</small><b>${esc(p.tool)}</b></div><div class="fact"><small>Tamanho</small><b>${p.blocos[0].code.length.toLocaleString('pt-BR')} caracteres${multi?' (1º bloco)':''}</b></div></div>${res}
   <div class="tabs" role="tablist"><button type="button" class="tab on" data-t="p">${multi?'Prompts ('+p.blocos.length+')':'Prompt'}</button><button type="button" class="tab" data-t="u">Como usar e ressalvas</button></div>
   <div class="pane on" data-p="p">${p.blocos.map(b=>codeBox(b.label,b.code,true)).join('')}</div>
   <div class="pane doc" data-p="u">${p.html}</div>`;
-  $('#ov').classList.add('on');$('#dr').classList.add('on');document.body.style.overflow='hidden';
+  $('#dmedia').classList.toggle('many',p.videos.length>4);
+  $('#ov').classList.add('on');$('#dr').classList.add('on');
+  vio.disconnect();$$('#dmedia video').forEach(v=>vio.observe(v));document.body.style.overflow='hidden';
   $('#dmain').parentElement.scrollTop=0;
   if(push)history.replaceState(null,'','#prompt-'+p.id.toLowerCase().replace('.','-'));
   $('#dclose').focus();
